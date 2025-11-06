@@ -47,6 +47,12 @@ class AuthorizationMiddleware:
             await self.app(scope, receive, send)
             return
 
+        if scope["method"] == "OPTIONS":
+            # do not require authentication for OPTIONS requests, used for CORS pre-flight, even on authenticated paths
+            # https://stackoverflow.com/questions/63099197/should-options-requests-to-rest-api-be-allowed-if-unauthenticated
+            await self.app(scope, receive, send)
+            return
+
         # Skip verification if API token is not configured
         if not self.api_token:
             await self.app(scope, receive, send)
